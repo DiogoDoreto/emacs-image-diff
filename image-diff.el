@@ -132,6 +132,12 @@ Returns t if supported, nil otherwise."
   (let ((ext (downcase (or (file-name-extension file) ""))))
     (member ext image-diff-supported-formats)))
 
+(defun image-diff--file-predicate (file)
+  "Predicate for `read-file-name' that allows directories and supported images.
+Returns t if FILE is a directory or has a supported image format."
+  (or (file-directory-p file)
+      (image-diff--validate-format file)))
+
 (defun image-diff--get-image-dimensions (image)
   "Get dimensions of IMAGE file using ImageMagick.
 Returns a cons cell (WIDTH . HEIGHT), or nil on error."
@@ -385,9 +391,9 @@ The initial display mode is determined by `image-diff-default-mode'
 or the last used mode if `image-diff-remember-last-mode' is non-nil."
   (interactive
    (list (read-file-name "First image: " nil nil t nil
-                         #'image-diff--validate-format)
+                         #'image-diff--file-predicate)
          (read-file-name "Second image: " nil nil t nil
-                         #'image-diff--validate-format)))
+                         #'image-diff--file-predicate)))
   ;; Validate images
   (image-diff--validate-images image1 image2)
   ;; Determine initial mode

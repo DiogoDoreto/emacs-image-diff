@@ -28,7 +28,7 @@
 ;; Compare differences between images with multiple visualization modes:
 ;;
 ;; - Side-by-side: Display both images vertically stacked with labels
-;; - Toggle: Display one image at a time, press SPACE to switch
+;; - Toggle: Display one image at a time, press n to switch
 ;; - Overlay: Display base image faintly with differences highlighted in red
 ;;
 ;; Usage:
@@ -39,7 +39,7 @@
 ;;
 ;; Key bindings in image-diff buffer:
 ;;   TAB   - Cycle through display modes
-;;   SPC   - Toggle between images (in toggle mode)
+;;   n     - Toggle between images (in toggle mode)
 ;;   q     - Quit and cleanup
 ;;
 ;; The overlay mode requires ImageMagick to be installed.
@@ -58,8 +58,8 @@
 (defcustom image-diff-default-mode 'side-by-side
   "Default display mode when starting image-diff."
   :type '(choice (const :tag "Side-by-side" side-by-side)
-                 (const :tag "Toggle" toggle)
-                 (const :tag "Overlay" overlay))
+          (const :tag "Toggle" toggle)
+          (const :tag "Overlay" overlay))
   :group 'image-diff)
 
 (defcustom image-diff-remember-last-mode t
@@ -274,7 +274,7 @@ Returns path to temporary composite image file."
                   (plist-get image-diff--state :image2)))
          (inhibit-read-only t))
     (erase-buffer)
-    (insert (propertize (format "Currently showing: %s (press SPC to toggle)\n\n"
+    (insert (propertize (format "Currently showing: %s (press n to toggle)\n\n"
                                 (file-name-nondirectory image))
                         'face 'bold))
     (insert-image (create-image image))
@@ -359,7 +359,7 @@ Returns path to temporary composite image file."
 (defvar image-diff-mode-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "TAB") 'image-diff-cycle-mode)
-    (define-key map (kbd "SPC") 'image-diff-toggle-image)
+    (define-key map (kbd "n") 'image-diff-toggle-image)
     (define-key map (kbd "q") 'image-diff-quit)
     map)
   "Keymap for `image-diff-mode'.")
@@ -371,6 +371,14 @@ Returns path to temporary composite image file."
   (setq buffer-read-only t)
   (setq truncate-lines t))
 
+;; Evil mode support
+(with-eval-after-load 'evil
+  (evil-set-initial-state 'image-diff-mode 'normal)
+  (evil-define-key 'normal image-diff-mode-map
+    (kbd "TAB") 'image-diff-cycle-mode
+    (kbd "n") 'image-diff-toggle-image
+    (kbd "q") 'image-diff-quit))
+
 ;;; Main Entry Point
 
 ;;;###autoload
@@ -380,11 +388,11 @@ Returns path to temporary composite image file."
 This command creates a buffer showing the two images with one of three
 display modes:
   - Side-by-side: Both images displayed vertically with labels
-  - Toggle: One image at a time, press SPC to switch
+  - Toggle: One image at a time, press n to switch
   - Overlay: Base image (faint) with differences highlighted in red
 
 Press TAB to cycle through display modes.
-Press SPC to toggle images (in toggle mode).
+Press n to toggle images (in toggle mode).
 Press q to quit.
 
 The initial display mode is determined by `image-diff-default-mode'
